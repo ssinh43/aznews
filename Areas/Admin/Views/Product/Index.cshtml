@@ -1,0 +1,80 @@
+@using aznews.Models;
+@using PagedList.Core.Mvc;
+@model PagedList.Core.IPagedList<tblProduct>
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Danh sách sản phẩm</h2>
+        <div class="row">
+            <div class="col-4">
+                <a class="btn btn-success" asp-area="Admin" asp-controller="Product" asp-action="Create">
+                    <i class="bi bi-file-earmark-text me-1"></i>Thêm sản phẩm
+                </a>
+            </div>
+            <div class="col-8">
+                <div>
+                    <ul class="pagination float-end">
+                        <pager class="pager-container" options="@PagedListRenderOptions.Bootstrap4PageNumbersOnly" list="@Model"></pager>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <section class="section dashboard">
+        <div class="row">
+            <div class="col-12">
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-info">@TempData["Message"]</div>
+                }
+                <div class="card recent-sales overflow-auto">
+                    <div class="card-body mt-4">
+                        <table class="table table-borderless datatable">
+                            <thead>
+                                <tr>
+                                    <th class="col-1 text-center">ID</th>
+                                    <th class="col-1 text-center">Ảnh</th>
+                                    <th class="col-5 text-left">Tên sản phẩm</th>
+                                    <th class="col-2 text-end">Giá</th>
+                                    <th class="col-1 text-center">Tồn kho</th>
+                                    <th class="col-1 text-center">Hiển thị</th>
+                                    <th class="col-1 text-center">Chức năng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="text-center" scope="row">@item.ProductID</td>
+                                        <td class="text-center">
+                                            @if (!string.IsNullOrEmpty(item.Image))
+                                            {
+                                                <img src="@item.Image" width="60" alt="" />
+                                            }
+                                        </td>
+                                        <td class="text-left text-primary" scope="row">@item.ProductName</td>
+                                        <td class="text-end">@item.Price.ToString("N0") đ</td>
+                                        <td class="text-center">@item.Stock</td>
+                                        <td class="text-center">@(item.IsActive ? "Có" : "Ẩn")</td>
+                                        <td class="text-center" scope="row">
+                                            <a asp-area="Admin" asp-controller="Product" asp-action="Edit" asp-route-id="@item.ProductID" class="btn btn-primary btn-sm" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-area="Admin" asp-controller="Product" asp-action="Delete" asp-route-id="@item.ProductID" class="btn btn-danger btn-sm" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

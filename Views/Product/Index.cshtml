@@ -1,0 +1,44 @@
+@model IEnumerable<aznews.Models.tblProduct>
+@{ ViewData["Title"] = "Cửa hàng ấn phẩm"; }
+
+<div class="container my-4">
+    <h2 class="mb-4">Cửa hàng ấn phẩm</h2>
+    <div class="row">
+        @foreach (var p in Model)
+        {
+            var img = string.IsNullOrWhiteSpace(p.Image)
+                ? "/assets/img/no-image.png"
+                : (p.Image.StartsWith("/") || p.Image.StartsWith("http") ? p.Image : "/files/" + p.Image);
+
+            <div class="col-md-3 mb-4">
+                <div class="card h-100">
+                    <img src="@img" class="card-img-top" alt="@p.ProductName" style="height:200px; object-fit:cover;">
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title">@p.ProductName</h6>
+                        <p class="text-danger" style="font-weight:700">@string.Format("{0:N0}", p.Price) đ</p>
+                        @if (p.Stock > 0)
+                        {
+                            <p class="text-muted small">Còn @p.Stock sản phẩm</p>
+                        }
+                        else
+                        {
+                            <p class="text-danger small">Hết hàng</p>
+                        }
+                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mt-auto">
+                            <input type="hidden" name="id" value="@p.ProductID" />
+                            <input type="hidden" name="quantity" value="1" />
+                            @if (p.Stock > 0)
+                            {
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Thêm vào giỏ</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm w-100" disabled>Hết hàng</button>
+                            }
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

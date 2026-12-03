@@ -1,0 +1,125 @@
+@using aznews.Models;
+@using aznews.Services;
+@using PagedList.Core.Mvc;
+@model PagedList.Core.IPagedList<tblPayment>
+@{
+    ViewData["Title"] = "Nhật ký giao dịch";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    string? source = ViewBag.Source as string;
+    string? result = ViewBag.Result as string;
+    string? q = ViewBag.Q as string;
+    int review = (int)ViewBag.NeedReview;
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Nhật ký giao dịch VNPay</h2>
+        @if (review > 0)
+        {
+            <div class="alert alert-danger">
+                Có <strong>@review</strong> giao dịch đã thanh toán thành công nhưng đơn hàng đã bị hủy.
+                <a href="/Admin/Payment?result=review">Xem và xử lý</a>
+            </div>
+        }
+        <div class="row">
+            <div class="col-9">
+                <form method="get" action="/Admin/Payment" class="row g-2">
+                    <div class="col-4">
+                        <input type="text" name="q" value="@q" class="form-control" placeholder="Mã đơn, mã tham chiếu hoặc mã GD VNPay" />
+                    </div>
+                    <div class="col-3">
+                        <select name="source" class="form-select">
+                            <option value="">-- Mọi nguồn --</option>
+                            <option value="RETURN" selected="@(source == "RETURN")">ReturnUrl</option>
+                            <option value="IPN" selected="@(source == "IPN")">IPN</option>
+                        </select>
+                    </div>
+                    <div class="col-3">
+                        <select name="result" class="form-select">
+                            <option value="">-- Mọi kết quả --</option>
+                            <option value="ok" selected="@(result == "ok")">Thành công</option>
+                            <option value="fail" selected="@(result == "fail")">Thất bại</option>
+                            <option value="invalid" selected="@(result == "invalid")">Sai chữ ký</option>
+                            <option value="review" selected="@(result == "review")">Cần xử lý (đã trả tiền, đơn bị hủy)</option>
+                        </select>
+                    </div>
+                    <div class="col-2"><button type="submit" class="btn btn-primary">Lọc</button></div>
+                </form>
+            </div>
+            <div class="col-3">
+                <ul class="pagination float-end">
+                    <pager class="pager-container" options="@PagedListRenderOptions.Bootstrap4PageNumbersOnly" list="@Model" asp-area="Admin" asp-controller="Payment" asp-action="Index" asp-route-q="@q" asp-route-source="@source" asp-route-result="@result"></pager>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <section class="section dashboard">
+        <div class="row">
+            <div class="col-12">
+                <div class="card recent-sales overflow-auto">
+                    <div class="card-body mt-4">
+                        <table class="table table-borderless datatable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Thời gian</th>
+                                    <th>Đơn</th>
+                                    <th>Mã tham chiếu</th>
+                                    <th class="text-end">Số tiền</th>
+                                    <th>Mã KQ</th>
+                                    <th>Ngân hàng</th>
+                                    <th>Nguồn</th>
+                                    <th class="text-center">Kết quả</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in Model)
+                                {
+                                    bool ok = p.SignatureValid && p.ResponseCode == "00" && p.TransactionStatus == "00";
+                                    <tr>
+                                        <td>@p.PaymentID</td>
+                                        <td>@p.CreatedDate.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                        <td>
+                                            @if (p.OrderID != null)
+                                            {
+                                                <a asp-area="Admin" asp-controller="Order" asp-action="Details" asp-route-id="@p.OrderID">#@p.OrderID</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>@p.TxnRef</td>
+                                        <td class="text-end">@p.Amount.ToString("N0") đ</td>
+                                        <td title="@VnPayService.Describe(p.ResponseCode ?? "")">@p.ResponseCode</td>
+                                        <td>@p.BankCode</td>
+                                        <td>@p.Source</td>
+                                        <td class="text-center">
+                                            @if (!p.SignatureValid)
+                                            {
+                                                <span class="badge bg-danger">Sai chữ ký</span>
+                                            }
+                                            else if (ok)
+                                            {
+                                                <span class="badge bg-success">Thành công</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">Thất bại</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-area="Admin" asp-controller="Payment" asp-action="Details" asp-route-id="@p.PaymentID" title="Xem chi tiết" class="btn btn-primary btn-sm"><i class="bi bi-eye"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

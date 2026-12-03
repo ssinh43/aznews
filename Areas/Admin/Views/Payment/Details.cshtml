@@ -1,0 +1,54 @@
+@* Areas/Admin/Views/Payment/Details.cshtml *@
+@using aznews.Models;
+@using aznews.Services;
+@model tblPayment
+@{
+    ViewData["Title"] = "Giao dịch #" + Model.PaymentID;
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    var order = ViewBag.Order as tblOrder;
+    var parms = (IDictionary<string, Microsoft.Extensions.Primitives.StringValues>)ViewBag.Params;
+}
+
+<main id="main" class="main">
+    <div class="pagetitle"><h2>Giao dịch #@Model.PaymentID</h2></div>
+    <section class="section">
+        <div class="card">
+            <div class="card-body pt-3">
+                <dl class="row">
+                    <dt class="col-sm-3">Thời gian nhận</dt><dd class="col-sm-9">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+                    <dt class="col-sm-3">Nguồn</dt><dd class="col-sm-9">@Model.Source</dd>
+                    <dt class="col-sm-3">Chữ ký</dt><dd class="col-sm-9">@(Model.SignatureValid ? "Hợp lệ" : "SAI CHỮ KÝ")</dd>
+                    <dt class="col-sm-3">Mã tham chiếu</dt><dd class="col-sm-9">@Model.TxnRef</dd>
+                    <dt class="col-sm-3">Số tiền</dt><dd class="col-sm-9">@Model.Amount.ToString("N0") đ</dd>
+                    <dt class="col-sm-3">Kết quả</dt><dd class="col-sm-9">@Model.ResponseCode / @Model.TransactionStatus - @VnPayService.Describe(Model.ResponseCode ?? "")</dd>
+                    <dt class="col-sm-3">Mã GD VNPay</dt><dd class="col-sm-9">@Model.TransactionNo</dd>
+                    <dt class="col-sm-3">Ngân hàng</dt><dd class="col-sm-9">@Model.BankCode</dd>
+                    <dt class="col-sm-3">Đơn hàng</dt>
+                    <dd class="col-sm-9">
+                        @if (order != null)
+                        {
+                            <a asp-area="Admin" asp-controller="Order" asp-action="Details" asp-route-id="@order.OrderID">#@order.OrderID</a>
+                            <span> - @order.TotalAmount.ToString("N0") đ, thanh toán: @(order.PaymentStatus == 1 ? "đã thanh toán" : order.PaymentStatus == 2 ? "thất bại hoặc đã hủy" : "chờ")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Không xác định được đơn</span>
+                        }
+                    </dd>
+                </dl>
+
+                <h5 class="card-title">Dữ liệu VNPay gửi về</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Tham số</th><th>Giá trị</th></tr></thead>
+                    <tbody>
+                        @foreach (var kv in parms)
+                        {
+                            <tr><td>@kv.Key</td><td>@kv.Value.ToString()</td></tr>
+                        }
+                    </tbody>
+                </table>
+                <a asp-area="Admin" asp-controller="Payment" asp-action="Index" class="btn btn-light">Quay lại danh sách</a>
+            </div>
+        </div>
+    </section>
+</main>

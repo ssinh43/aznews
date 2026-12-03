@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Thanh toán không thành công"; }
+    <div style="max-width:700px;margin:40px auto;padding:0 15px;text-align:center">
+    <h2 style="color:#dc3545">Thanh toán không thành công</h2>
+    <p>@ViewBag.Message</p>
+    <p>Nếu giao dịch bị hủy hoặc quá hạn, đơn hàng sẽ được hủy và hàng được trả
+        về kho. Giỏ hàng của bạn vẫn còn, bạn có thể đặt lại.</p>
+    <a href="/cart.html" class="btn" style="width:auto;padding:8px 20px">Quay lại
+        giỏ hàng</a>
+    <a href="/order-lookup.html" class="btn" style="width:auto;padding:8px
+        20px">Tra cứu đơn hàng</a>
+</div>

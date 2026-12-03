@@ -1,0 +1,37 @@
+@model aznews.Models.CheckoutViewModel
+@{ ViewData["Title"] = "Đặt hàng"; }
+
+<div class="container my-4" style="max-width:600px">
+    <h2 class="mb-3">Thông tin giao hàng</h2>
+    <form asp-action="Checkout" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="CustomerName" class="form-label">Họ tên</label>
+            <input asp-for="CustomerName" class="form-control" />
+            <span asp-validation-for="CustomerName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label">Số điện thoại</label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label">Địa chỉ</label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Phương thức thanh toán</label>
+            <select asp-for="PaymentMethod" class="form-select">
+                <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                <option value="VNPAY">Thanh toán qua VNPay (TH12)</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Xác nhận đặt hàng</button>
+    </form>
+</div>

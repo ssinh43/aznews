@@ -1,0 +1,65 @@
+@using aznews.Models
+@model aznews.Models.tblOrder
+@{
+    ViewData["Title"] = "Đơn hàng #" + Model.OrderID;
+    string payment = Model.PaymentMethod == "COD"
+        ? "Thanh toán khi nhận hàng (COD)"
+        : Model.PaymentStatus switch
+        {
+            1 => "VNPay: đã thanh toán",
+            2 => "VNPay: thanh toán thất bại",
+            _ => "VNPay: chờ thanh toán"
+        };
+}
+
+<style>
+    .order-wrap { max-width: 900px; margin: 30px auto; padding: 0 15px; }
+    .order-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .order-table th, .order-table td { padding: 10px; border-bottom: 1px solid #e5e5e5; text-align: left; }
+    .order-wrap .btn { width: auto !important; height: auto !important; padding: 8px 20px !important; margin-top: 16px; display: inline-block; }
+</style>
+
+<div class="order-wrap">
+    <h2>Đơn hàng #@Model.OrderID</h2>
+    <p>Ngày đặt: @Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+    <p>Người nhận: <strong>@Model.CustomerName</strong> - @Model.Phone</p>
+    <p>Địa chỉ giao hàng: @Model.Address</p>
+    <p>Thanh toán: <strong>@payment</strong></p>
+
+
+    @if (Model.PaymentMethod == "VNPAY" && Model.PaymentStatus == 0
+        && Model.OrderStatus != OrderStatuses.Cancelled
+        && (Model.PaymentExpireDate == null || Model.PaymentExpireDate > DateTime.Now))
+    {
+        <form asp-controller="Payment" asp-action="Pay" method="post">
+            <input type="hidden" name="orderId" value="@Model.OrderID" />
+            <input type="hidden" name="phone" value="@Model.Phone" />
+            <button type="submit" class="btn">Thanh toán ngay qua VNPay</button>
+        </form>
+        <p>Hạn thanh toán: @Model.PaymentExpireDate?.ToString("HH:mm dd/MM/yyyy")</p>
+    }
+
+    <p>Tình trạng đơn hàng: <strong>@OrderStatuses.Name(Model.OrderStatus)</strong></p>
+
+    <table class="order-table">
+        <thead>
+            <tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.Details)
+            {
+                <tr>
+                    <td>@(d.Product?.ProductName ?? ("Sản phẩm #" + d.ProductID))</td>
+                    <td>@d.Price.ToString("N0") đ</td>
+                    <td>@d.Quantity</td>
+                    <td>@((d.Price * d.Quantity).ToString("N0")) đ</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr><th colspan="3">Tổng cộng</th><th>@Model.TotalAmount.ToString("N0") đ</th></tr>
+        </tfoot>
+    </table>
+    <a href="/order-lookup.html" class="btn">Tra cứu đơn khác</a>
+    <a href="/shop.html" class="btn">Tiếp tục mua sắm</a>
+</div>

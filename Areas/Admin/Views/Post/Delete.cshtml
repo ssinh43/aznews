@@ -1,0 +1,78 @@
+@model aznews.Models.tblPost
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h4>Post management > Delete post</h4>
+        <hr />
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body mt-4">
+                        <div class="alert alert-danger" role="alert">
+                            <h5><i class="bi bi-exclamation-triangle me-2"></i>Are you sure you want to delete this post?</h5>
+                        </div>
+
+                        <table class="table">
+                            <tr>
+                                <th class="col-3">Post ID</th>
+                                <td>@Model.PostID</td>
+                            </tr>
+                            <tr>
+                                <th>Title</th>
+                                <td><strong>@Model.Title</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Abstract</th>
+                                <td>@Model.Abstract</td>
+                            </tr>
+                            <tr>
+                                <th>Author</th>
+                                <td>@Model.Author</td>
+                            </tr>
+                            <tr>
+                                <th>Created Date</th>
+                                <td>@Model.CreatedDate?.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                            <tr>
+                                <th>Image</th>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(Model.Images))
+                                    {
+                                        <img src="@Model.Images" alt="Post image" style="max-width: 200px; max-height: 150px;" />
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    @if (Model.IsActive == true)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                            </tr>
+                        </table>
+
+                        <form asp-action="Delete" method="post">
+                            <input type="hidden" asp-for="PostID" />
+                            <div class="form-group mt-4">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="bi bi-trash me-1"></i>Confirm Delete
+                                </button>
+                                <a asp-area="Admin" asp-controller="Post" asp-action="Index" class="btn btn-secondary ms-2">
+                                    <i class="bi bi-arrow-left me-1"></i>Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

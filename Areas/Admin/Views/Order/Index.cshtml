@@ -1,0 +1,95 @@
+@using aznews.Models;
+@using PagedList.Core.Mvc;
+@model PagedList.Core.IPagedList<tblOrder>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    int? status = ViewBag.Status as int?;
+    string? q = ViewBag.Q as string;
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Danh sách đơn hàng</h2>
+        <div class="row">
+            <div class="col-8">
+                <form method="get" action="/Admin/Order" class="row g-2">
+                    <div class="col-4">
+                        <input type="text" name="q" value="@q" class="form-control" placeholder="Mã đơn, tên hoặc số điện thoại" />
+                    </div>
+                    <div class="col-3">
+                        <select name="status" class="form-select">
+                            <option value="">-- Tất cả trạng thái --</option>
+                            @foreach (var s in OrderStatuses.Names)
+                            {
+                                <option value="@s.Key" selected="@(status == s.Key)">@s.Value</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-2"><button type="submit" class="btn btn-primary">Lọc</button></div>
+                </form>
+            </div>
+            <div class="col-4">
+                <ul class="pagination float-end">
+                    <pager class="pager-container" options="@PagedListRenderOptions.Bootstrap4PageNumbersOnly" list="@Model" asp-area="Admin" asp-controller="Order" asp-action="Index" asp-route-status="@status" asp-route-q="@q"></pager>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <section class="section dashboard">
+        <div class="row">
+            <div class="col-12">
+                <div class="card recent-sales overflow-auto">
+                    <div class="card-body mt-4">
+                        <table class="table table-borderless datatable">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Mã đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Điện thoại</th>
+                                    <th class="text-end">Tổng tiền</th>
+                                    <th>Thanh toán</th>
+                                    <th class="text-center">Trạng thái</th>
+                                    <th>Ngày đặt</th>
+                                    <th class="text-center">Chức năng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var o in Model)
+                                {
+                                    string pay = o.PaymentMethod == "COD"
+                                        ? "COD"
+                                        : o.PaymentStatus == 1 ? "VNPay - đã thanh toán"
+                                        : o.PaymentStatus == 2 ? "VNPay - thất bại" : "VNPay - chờ";
+
+                                    string badge = o.OrderStatus switch
+                                    {
+                                        0 => "bg-secondary",
+                                        1 => "bg-primary",
+                                        2 => "bg-info",
+                                        3 => "bg-success",
+                                        _ => "bg-danger"
+                                    };
+                                    <tr>
+                                        <td class="text-center">#@o.OrderID</td>
+                                        <td>@o.CustomerName</td>
+                                        <td>@o.Phone</td>
+                                        <td class="text-end">@o.TotalAmount.ToString("N0") đ</td>
+                                        <td>@pay</td>
+                                        <td class="text-center"><span class="badge @badge">@OrderStatuses.Name(o.OrderStatus)</span></td>
+                                        <td>@o.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td class="text-center">
+                                            <a asp-area="Admin" asp-controller="Order" asp-action="Details" asp-route-id="@o.OrderID" class="btn btn-primary btn-sm" title="Xem chi tiết">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

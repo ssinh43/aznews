@@ -1,0 +1,23 @@
+@model aznews.Models.tblOrder
+@{ ViewData["Title"] = "Đặt hàng thành công"; }
+
+<div class="container my-5 text-center">
+    <h2 class="text-success">Đặt hàng thành công!</h2>
+    <p>Mã đơn hàng: <strong>#@Model.OrderID</strong></p>
+    <p>Tổng tiền: <strong>@Model.TotalAmount.ToString("N0") đ</strong></p>
+    <p>Hình thức: @(Model.PaymentMethod == "COD" ? "Thanh toán khi nhận hàng" : "VNPay")</p>
+    <a href="/order-lookup.html?id=@Model.OrderID" class="btn btn-primary">Tra cứu đơn hàng</a>
+    <a href="/shop.html" class="btn btn-primary">Tiếp tục mua sắm</a>
+</div>
+
+@{ ViewData["Title"] = "Thanh toán không thành công"; }
+    <div style="max-width:700px;margin:40px auto;padding:0 15px;text-align:center">
+    <h2 style="color:#dc3545">Thanh toán không thành công</h2>
+    <p>@ViewBag.Message</p>
+    <p>Nếu giao dịch bị hủy hoặc quá hạn, đơn hàng sẽ được hủy và hàng được trả
+        về kho. Giỏ hàng của bạn vẫn còn, bạn có thể đặt lại.</p>
+    <a href="/cart.html" class="btn" style="width:auto;padding:8px 20px">Quay lại
+        giỏ hàng</a>
+    <a href="/order-lookup.html" class="btn" style="width:auto;padding:8px
+        20px">Tra cứu đơn hàng</a>
+</div>

@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Chatbot RAG";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    var models = (List<string>)ViewBag.Models;
+}
+<main id="main" class="main">
+  <div class="pagetitle"><h2>Chatbot RAG: chỉ mục bài viết</h2></div>
+  <section class="section">
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">@TempData["Message"]</div>
+    }
+    <div class="row">
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <h5 class="card-title">Bài đang hiển thị</h5><h4>@ViewBag.ActivePosts</h4></div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <h5 class="card-title">Bài đã lập chỉ mục</h5><h4>@ViewBag.IndexedPosts</h4></div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <h5 class="card-title">Số đoạn</h5><h4>@ViewBag.Chunks</h4></div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <h5 class="card-title">Mô hình embedding</h5>
+        <h6>@(models.Count == 0 ? "(chưa có)" : string.Join(", ", models))</h6></div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-body pt-3">
+        <form asp-area="Admin" asp-controller="Rag" asp-action="Reindex" method="post" class="d-inline">
+          <input type="hidden" name="force" value="false" />
+          <button type="submit" class="btn btn-primary">Lập chỉ mục (bài mới hoặc đã sửa)</button>
+        </form>
+        <form asp-area="Admin" asp-controller="Rag" asp-action="Reindex" method="post" class="d-inline"
+              onsubmit="return confirm('Lập lại toàn bộ sẽ gọi API embedding cho mọi bài. Tiếp tục?');">
+          <input type="hidden" name="force" value="true" />
+          <button type="submit" class="btn btn-outline-danger">Lập lại toàn bộ</button>
+        </form>
+        <a asp-area="Admin" asp-controller="Rag" asp-action="Test" class="btn btn-outline-secondary">Thử truy xuất</a>
+        <p class="text-muted mt-3">Cần lập lại toàn bộ khi đổi mô hình embedding. Đổi kích thước đoạn thì chỉ cần lập chỉ mục thường.</p>
+      </div>
+    </div>
+  </section>
+</main>
