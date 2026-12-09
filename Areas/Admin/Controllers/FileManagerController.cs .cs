@@ -8,6 +8,7 @@ namespace aznews.Areas.Admin.Controllers
     [Area("Admin")]
     public class FileManagerController : Controller
     {
+        [Route("Admin/file-manager/Index")]
         [Route("/Admin/file-manager")]
         public IActionResult Index()
         {

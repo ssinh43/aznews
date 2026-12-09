@@ -23,7 +23,6 @@ namespace aznew.Components
                               where (p.IsActive == true)
                               orderby p.PostID descending
                               select p).Take(8).ToList();
-            //Take(8): get the latest 8 news
             return await Task.FromResult((IViewComponentResult)View("Default", listOfPost));
         }
     }

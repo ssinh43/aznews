@@ -23,6 +23,7 @@ namespace aznews.Areas.Admin.Controllers
         }
 
         [Route("Admin/Product")]
+        [Route("Admin/Product/Index")]
         [Route("Admin/product-index{page:int}.html", Name = "ProductIndex")]
         public IActionResult Index(int page = 1)
         {

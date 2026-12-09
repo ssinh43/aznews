@@ -19,6 +19,7 @@ namespace aznews.Areas.Admin.Controllers
         }
 
         [Route("Admin/Order")]
+        [Route("Admin/Order/Index")]
         [Route("Admin/order-index{page:int}.html", Name = "OrderIndex")]
         public IActionResult Index(int page = 1, int? status = null, string? q = null)
         {

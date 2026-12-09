@@ -16,7 +16,9 @@ namespace aznews.Areas.Admin.Controllers
         }
 
         // Post
-        [Route("/Admin/post-index{page:int}.html", Name = "PostIndex")]
+        [Route("Admin/Post")]
+        [Route("Admin/Post/Index")]
+        [Route("Admin/post-index{page:int}.html", Name = "PostIndex")]
         public IActionResult Index(int page = 1)
         {
             var post = _context.Posts.OrderByDescending(p => p.PostID);
